@@ -1,0 +1,8 @@
+Strategies {
+    everyMinute : "0 * * * * ?"
+}
+
+Items {
+    gTemperatures*, gHumidities* : strategy = everyChange, everyMinute, restoreOnStartup
+    AvgTemp_All, MinTemp_All, MaxTemp_All, AvgTemp_Hourly : strategy = everyChange, everyMinute, restoreOnStartup
+}

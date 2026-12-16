@@ -1,0 +1,27 @@
+sitemap iot_dashboard label="IoT Моніторінг"
+{
+    Frame label="Температура (поточна)" {
+        Text item=Temperature_LivingRoom
+        Text item=Temperature_Bedroom
+        Text item=Temperature_Kitchen
+        Text item=Anomaly_Alert valuecolor=[Anomaly_Alert=="Норма"="green", Anomaly_Alert!="Норма"="red"]
+    }
+
+    Frame label="Вологість (поточна)" {
+        Text item=Humidity_LivingRoom
+        Text item=Humidity_Bedroom
+        Text item=Humidity_Kitchen
+    }
+
+    Frame label="Агрегати (за годину)" {
+        Text item=AvgTemp_All
+        Text item=MinTemp_All
+        Text item=MaxTemp_All
+        Text item=AvgTemp_Hourly
+    }
+
+    Frame label="Графіки" {
+        Chart item=gTemperatures label="Температура за годину" period=h refresh=60000 service="rrd4j"
+        Chart item=gTemperatures label="Температура за добу" period=D refresh=60000 service="rrd4j"
+    }
+}

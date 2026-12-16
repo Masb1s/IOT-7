@@ -1,0 +1,17 @@
+Group:Number:Temperature gTemperatures "Температуры [%.1f °C]" <temperature>
+Group:Number:Dimensionless gHumidities "Вологість [%.1f %%]" <humidity>
+
+Number:Temperature Temperature_LivingRoom "Вітальня [%.1f °C]" <temperature> (gTemperatures)
+Number:Dimensionless Humidity_LivingRoom "Вітальня [%.1f %%]" <humidity> (gHumidities)
+
+Number:Temperature Temperature_Bedroom "Спальня [%.1f °C]" <temperature> (gTemperatures)
+Number:Dimensionless Humidity_Bedroom "Спальня [%.1f %%]" <humidity> (gHumidities)
+
+Number:Temperature Temperature_Kitchen "Кухня [%.1f °C]" <temperature> (gTemperatures)
+Number:Dimensionless Humidity_Kitchen "Кухня [%.1f %%]" <humidity> (gHumidities)
+
+Number:Temperature AvgTemp_All "Середня [%.1f °C]" <temperature>
+Number:Temperature MinTemp_All "Мінімальна [%.1f °C]" <temperature>
+Number:Temperature MaxTemp_All "Максимальна [%.1f °C]" <temperature>
+Number:Temperature AvgTemp_Hourly "Середня за годину [%.1f °C]" <temperature>
+String Anomaly_Alert "Аномалія [%s]"

@@ -1,0 +1,81 @@
+var int counter = 0
+
+rule "Simulate IoT Sensors"
+when
+    Time cron "0/10 * * * * ?"
+then
+    counter = counter + 1
+    val baseTemp = 21.5 + Math::sin(counter / 10.0) * 1.5
+    val tLiving = baseTemp + 0.5
+    val tBedroom = baseTemp - 0.5
+    val tKitchen = if (counter % 6 == 0) baseTemp + 7.5 else baseTemp + 0.2
+
+    val hLiving = 48.0 + Math::sin(counter / 5.0) * 3.0
+    val hBedroom = 50.0 + Math::cos(counter / 5.0) * 3.0
+    val hKitchen = 52.0 + Math::sin(counter / 7.0) * 2.0
+
+    Temperature_LivingRoom.postUpdate(new QuantityType(tLiving.toString() + " °C"))
+    Temperature_Bedroom.postUpdate(new QuantityType(tBedroom.toString() + " °C"))
+    Temperature_Kitchen.postUpdate(new QuantityType(tKitchen.toString() + " °C"))
+
+    Humidity_LivingRoom.postUpdate(new QuantityType(hLiving.toString() + " %"))
+    Humidity_Bedroom.postUpdate(new QuantityType(hBedroom.toString() + " %"))
+    Humidity_Kitchen.postUpdate(new QuantityType(hKitchen.toString() + " %"))
+end
+
+rule "Calculate Hourly Statistics"
+when
+    Item Temperature_LivingRoom changed or
+    Item Temperature_Bedroom changed or
+    Item Temperature_Kitchen changed
+then
+    val s1 = Temperature_LivingRoom.state
+    val s2 = Temperature_Bedroom.state
+    val s3 = Temperature_Kitchen.state
+
+    if (s1 instanceof QuantityType && s2 instanceof QuantityType && s3 instanceof QuantityType) {
+        val t1 = Double.parseDouble(s1.toString().replace("°C", "").trim().replace(",", "."))
+        val t2 = Double.parseDouble(s2.toString().replace("°C", "").trim().replace(",", "."))
+        val t3 = Double.parseDouble(s3.toString().replace("°C", "").trim().replace(",", "."))
+
+        val avg = (t1 + t2 + t3) / 3.0
+        val min = Math::min(t1, Math::min(t2, t3))
+        val max = Math::max(t1, Math::max(t2, t3))
+
+        AvgTemp_All.postUpdate(new QuantityType(avg.toString() + " °C"))
+        AvgTemp_Hourly.postUpdate(new QuantityType(avg.toString() + " °C"))
+        MinTemp_All.postUpdate(new QuantityType(min.toString() + " °C"))
+        MaxTemp_All.postUpdate(new QuantityType(max.toString() + " °C"))
+    }
+end
+
+rule "Detect Anomaly"
+when
+    Item Temperature_LivingRoom changed or
+    Item Temperature_Bedroom changed or
+    Item Temperature_Kitchen changed
+then
+    val s1 = Temperature_LivingRoom.state
+    val s2 = Temperature_Bedroom.state
+    val s3 = Temperature_Kitchen.state
+
+    if (s1 instanceof QuantityType && s2 instanceof QuantityType && s3 instanceof QuantityType) {
+        val t1 = (s1 as QuantityType).doubleValue()
+        val t2 = (s2 as QuantityType).doubleValue()
+        val t3 = (s3 as QuantityType).doubleValue()
+
+        val maxDiff = Math::max(
+            Math::abs(t1 - t2),
+            Math::max(
+                Math::abs(t1 - t3),
+                Math::abs(t2 - t3)
+            )
+        )
+
+        if (maxDiff > 5.0) {
+            Anomaly_Alert.postUpdate("АНОМАЛІЯ: " + String::format(java.util.Locale.ROOT, "%.1f", maxDiff) + " °C")
+        } else {
+            Anomaly_Alert.postUpdate("Норма")
+        }
+    }
+end
